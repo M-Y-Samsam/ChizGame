@@ -2,7 +2,11 @@
 
 <section class="games-container">
     <aside class="filter-side">
-        <app-game-filter (apply)="onFilterApply($event)" (reset)="onFilterReset()" />
+        <app-game-filter 
+            [appliedTags]="activeTags()"
+            [appliedPlatforms]="activePlatforms()"
+            (apply)="onFilterApply($event)" 
+            (reset)="onFilterReset()" />
     </aside>
 
     <div class="games-side">

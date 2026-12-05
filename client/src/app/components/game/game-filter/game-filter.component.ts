@@ -1,4 +1,4 @@
-import { Component, computed, output, signal } from '@angular/core';
+import { Component, computed, effect, input, output, Signal, signal, untracked, WritableSignal } from '@angular/core';
 import { GameOrder } from '../../../enums/game-order.enum';
 import { GameFilterValues } from '../../../models/helpers/game-filter-values';
 import { GameParams } from '../../../models/helpers/game-params';
@@ -36,7 +36,7 @@ const SORT_OPTIONS: SortOption[] = [
   { value: GameOrder.Largest, label: 'Largest', field: 'size' },
 ];
 
-const fieldOf = (order: GameOrder): SortField => 
+const fieldOf = (order: GameOrder): SortField =>
   SORT_OPTIONS.find(option => option.value === order)!.field
 
 const AGE_STEPS: { value: GameAgeRange; label: string }[] = [
@@ -72,6 +72,9 @@ const PLATFORM_PICKER_GROUPS: PickerGroup[] = PLATFORM_GROUPS.map(group => ({
 export class GameFilterComponent {
   apply = output<GameFilterValues>();
   reset = output<void>();
+
+  appliedTags = input<GameTags[]>([]);
+  appliedPlatforms = input<Platforms[]>([]);
 
   private readonly _defaults = new GameParams();
 
@@ -123,6 +126,32 @@ export class GameFilterComponent {
 
     return SORT_OPTIONS.filter(option => option.field !== field);
   });
+
+  constructor() {
+  this.syncWithApplied(this.appliedTags, this.tags);
+  this.syncWithApplied(this.appliedPlatforms, this.platforms);
+}
+
+private syncWithApplied(applied: Signal<readonly string[]>, draft: WritableSignal<string[]>): void {
+  let previous: readonly string[] = [];
+
+  effect(() => {
+    const current = applied();
+    const removed = previous.filter(item => !current.includes(item));
+    const added = current.filter(item => !previous.includes(item));
+
+    previous = current;
+
+    if (removed.length === 0 && added.length === 0) return;
+
+    untracked(() =>
+      draft.update(items => [
+        ...items.filter(item => !removed.includes(item)),
+        ...added.filter(item => !items.includes(item)),
+      ])
+    );
+  });
+}
 
   onOrderByChange(value: GameOrder): void {
     this.orderBy.set(value);
