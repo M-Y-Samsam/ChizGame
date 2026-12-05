@@ -159,6 +159,13 @@ app-match-switch {
 
 ::ng-deep .filter-select-panel.mat-mdc-select-panel {
   min-width: 100px;
+
+  --mat-option-label-text-color: #f5f5ff;
+  --mat-option-hover-state-layer-color: #{rgba($green, 0.15)};
+  --mat-option-focus-state-layer-color: #{rgba($green, 0.15)};
+  --mat-option-selected-state-label-text-color: #{$green};
+  --mat-option-selected-state-layer-color: #{rgba($green, 0.32)};
+
   // ۱۱px = padding(10) + border(1) خود select، تا پنل دقیق زیرش بشینه
   margin: 8px 0 8px -11px;
   padding: 5px;
@@ -183,16 +190,16 @@ app-match-switch {
     font-size: 15px;
     transition: background 0.15s ease;
 
-    &:hover:not(.mdc-list-item--disabled),
-    &.mat-mdc-option-active {
-      background: rgba(61, 220, 132, 0.15);
+    &:hover:not(.mdc-list-item--disabled):not(.mdc-list-item--selected),
+    &.mat-mdc-option-active:not(.mdc-list-item--selected) {
+      background: rgba($green, 0.15);
     }
 
     &.mdc-list-item--selected {
-      background: rgba(61, 220, 132, 0.32);
+      background: rgba($green, 0.32) !important;
 
       .mdc-list-item__primary-text {
-        color: #3ddc84;
+        color: $green !important;
         font-weight: 600;
       }
     }

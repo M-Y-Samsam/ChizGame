@@ -145,6 +145,13 @@ $border: rgba(126, 126, 126, 0.55);
 
 /* پنل بازشونده توی overlay رندر می‌شه، پس باید ::ng-deep باشه */
 ::ng-deep .size-panel.mat-mdc-select-panel {
+
+    --mat-option-label-text-color: #f5f5ff;
+    --mat-option-hover-state-layer-color: #{rgba($green, 0.15)};
+    --mat-option-focus-state-layer-color: #{rgba($green, 0.15)};
+    --mat-option-selected-state-label-text-color: #151515;
+    --mat-option-selected-state-layer-color: #{$green};
+
     // ۱۱px = padding(10) + border(1) خود select، تا پنل دقیق زیر/بالای اون بشینه
     margin: 8px 0 8px -11px;
     padding: 5px;
@@ -170,17 +177,17 @@ $border: rgba(126, 126, 126, 0.55);
             font-size: 0.9rem;
         }
 
-        &:hover:not(.mdc-list-item--disabled),
-        &.mat-mdc-option-active {
-            background: rgba(61, 220, 132, 0.15);
+        &:hover:not(.mdc-list-item--disabled):not(.mdc-list-item--selected),
+        &.mat-mdc-option-active:not(.mdc-list-item--selected) {
+            background: rgba($green, 0.15);
         }
 
         &.mdc-list-item--selected {
-            background: rgba(61, 220, 132, 0.32);
+            background: $green !important;
 
             .mdc-list-item__primary-text {
-                color: #3ddc84;
-                font-weight: 600;
+                color: #151515 !important;
+                font-weight: 700;
             }
         }
     }
