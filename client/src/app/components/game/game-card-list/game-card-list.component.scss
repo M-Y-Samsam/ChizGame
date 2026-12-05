@@ -1,0 +1,252 @@
+$row-height: 260px; // قبلاً 220px بود
+$green: #3ddc84;
+
+
+:host {
+  display: block;
+}
+
+.row {
+  display: flex;
+  height: $row-height;
+  overflow: hidden;
+  border: 1px solid #7e7e7e;
+  border-radius: 16px;
+  transition: box-shadow 0.3s ease-out, border-color 0.3s ease-out;
+}
+
+.row:hover {
+  border-color: $green;
+  box-shadow: 0 0 24px rgba($green, 0.55);
+}
+
+/* ---------- کاور ---------- */
+
+.cover-box {
+  position: relative;
+  flex: 0 0 auto;
+  height: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.glass {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+
+  background: rgba(24, 24, 39, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  transition: height 0.35s ease-out;
+}
+
+.cover-box:hover .glass {
+  height: 100%;
+  border-radius: 16px;
+
+}
+
+.actions-slot {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  z-index: 2;
+  display: flex;
+
+  transform: translate(-50%, calc(100% + 32px));
+  transition: transform 0.35s ease-out;
+}
+
+.cover-box:hover .actions-slot {
+  transform: translate(-50%, 0);
+}
+
+/* ---------- پنل ---------- */
+
+.panel {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px 150px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'title   divider tags'
+    'desc    divider tags'
+    'badges  divider tags';
+  column-gap: 16px;
+  row-gap: 8px;
+  padding: 16px;
+
+  background: rgba(24, 24, 39, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.divider {
+  grid-area: divider;
+  margin: 10px 0;
+  border-radius: 1px;
+  background: rgba(126, 126, 126, 0.6);
+}
+
+.title {
+  grid-area: title;
+  margin: 0;
+  font-size: 1.25rem;
+  color: #f5f5ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.desc {
+  grid-area: desc;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #c9c9d6;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.badges {
+  grid-area: badges;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid #7e7e7e;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: #f5f5ff;
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    color: $green;
+  }
+}
+
+/* ---------- تگ‌ها ---------- */
+
+.tags {
+  grid-area: tags;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.tag {
+  max-width: 100%;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid #7e7e7e;
+  border-radius: 8px;
+  background: transparent;
+  color: #f5f5ff;
+  font: inherit;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: border-color 0.2s ease-out, color 0.2s ease-out;
+
+  &:hover {
+    border-color: $green;
+    color: $green;
+  }
+}
+
+.more-btn {
+  position: relative;
+  z-index: 4;
+  margin-top: auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid $green;
+  border-radius: 50%;
+  background: rgba(24, 24, 39, 0.85);
+  color: $green;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: background 0.2s ease-out, color 0.2s ease-out;
+
+  &:hover {
+    background: $green;
+    color: #151515;
+  }
+}
+
+.tags-popup {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  right: 10px;
+  bottom: 10px;
+  width: 50%;
+  min-width: 260px;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+  padding: 12px 12px 44px;
+  overflow-y: auto;
+
+  border: 1px solid $green;
+  border-radius: 12px;
+  background: rgba(24, 24, 39, 0.92);
+
+  transform-origin: bottom right;
+  transform: scale(0.2);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.25s ease-out, opacity 0.2s ease-out, visibility 0.25s;
+
+  &.open {
+    transform: scale(1);
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .row,
+  .glass,
+  .actions-slot,
+  .tags-popup {
+    transition: none;
+  }
+}

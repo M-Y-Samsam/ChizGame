@@ -1,0 +1,155 @@
+$main-size: 56px;
+$arc-size: 40px;
+$arc-half: 20px;
+$green: #3ddc84;
+
+:host {
+  display: inline-block;
+}
+
+.actions {
+  position: relative;
+  width: $main-size;
+  height: $main-size;
+}
+
+.hit-area {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.actions.open .hit-area {
+  pointer-events: auto;
+}
+
+.main-btn,
+.arc-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.main-btn {
+  position: relative;
+  z-index: 2;
+  width: $main-size;
+  height: $main-size;
+  border: none;
+  background: $green;
+  color: #151515;
+  box-shadow: 0 0 16px rgba($green, 0.6);
+  transition: transform 0.3s ease-out;
+}
+
+.actions.open .main-btn {
+  transform: scale(0.85);
+}
+
+.arc-btn {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: var(--arc-size, 40px);
+  height: var(--arc-size, 40px);
+  margin: calc(var(--arc-size, 40px) / -2) 0 0 calc(var(--arc-size, 40px) / -2);
+
+  border: 1px solid $green;
+  background: rgba(24, 24, 39, 0.85);
+  color: $green;
+  backdrop-filter: blur(4px);
+
+  transform: translate(0, 0) scale(0.6);
+  pointer-events: none;
+
+  transition:
+    transform 0.3s ease-in calc(var(--r) * 40ms),
+    background 0.2s ease-out,
+    color 0.2s ease-out;
+}
+
+.actions.open .arc-btn {
+  transform: translate(var(--x), var(--y)) scale(1);
+  pointer-events: auto;
+
+  transition:
+    transform 0.35s ease-out calc(var(--i) * 60ms),
+    background 0.2s ease-out,
+    color 0.2s ease-out;
+}
+
+.arc-btn:hover {
+  background: $green;
+  color: #151515;
+}
+
+/* ---------- تولتیپ اسم دکمه‌ها ---------- */
+
+.main-btn::after,
+.arc-btn::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 5;
+
+  padding: 3px 9px;
+  border: 1px solid rgba($green, 0.6);
+  border-radius: 999px;
+  background: rgba(24, 24, 39, 0.92);
+  color: #f5f5ff;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.15s ease 0.08s, transform 0.15s ease 0.08s;
+}
+
+.main-btn:hover::after,
+.main-btn:focus-visible::after,
+.arc-btn:hover::after,
+.arc-btn:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+// دکمه‌ی اول: تولتیپ از لبه‌ی چپ دکمه شروع می‌شه و به راست می‌ره
+.arc-btn.tip-start::after {
+  left: 0;
+  transform: translate(0, 4px);
+}
+
+.arc-btn.tip-start:hover::after,
+.arc-btn.tip-start:focus-visible::after {
+  transform: translate(0, 0);
+}
+
+// دکمه‌ی آخر: تولتیپ از لبه‌ی راست دکمه شروع می‌شه و به چپ می‌ره
+.arc-btn.tip-end::after {
+  left: auto;
+  right: 0;
+  transform: translate(0, 4px);
+}
+
+.arc-btn.tip-end:hover::after,
+.arc-btn.tip-end:focus-visible::after {
+  transform: translate(0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-btn,
+  .arc-btn {
+    transition: none;
+  }
+}

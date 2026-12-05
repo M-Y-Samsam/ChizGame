@@ -1,0 +1,39 @@
+<div
+  class="actions"
+  [class.open]="isOpen()"
+  [style.--arc-size]="arcSize() + 'px'"
+  (mouseenter)="keepOpen()"
+  (mouseleave)="scheduleClose()">
+
+  <div
+    class="hit-area"
+    [style.width.px]="hitArea().width"
+    [style.height.px]="hitArea().height"></div>
+
+  @for (button of arcButtons(); track button.action) {
+    <button
+      type="button"
+      class="arc-btn"
+      [class.tip-start]="$first"
+      [class.tip-end]="$last"
+      [attr.data-label]="button.label"
+      [style.--x]="button.x + 'px'"
+      [style.--y]="button.y + 'px'"
+      [style.--i]="$index"
+      [style.--r]="arcButtons().length - 1 - $index"
+      [attr.aria-label]="button.label"
+      (click)="actionClick.emit(button.action)">
+      <mat-icon>{{ button.icon }}</mat-icon>
+    </button>
+}
+
+  <button
+    type="button"
+    class="main-btn"
+    data-label="Open game"
+    aria-label="Open game"
+    (mouseenter)="open()"
+    (click)="actionClick.emit('details')">
+    <mat-icon>download</mat-icon>
+  </button>
+</div>

@@ -3,7 +3,7 @@ import { Member } from '../../../models/member.model';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
-import { environmetn } from '../../../environments/environmet.development';
+import { environment } from '../../../../environments/environment.development';
 
 @Component({
   selector: 'app-gamer-card',
@@ -14,6 +14,6 @@ import { environmetn } from '../../../environments/environmet.development';
   styleUrl: './gamer-card.component.scss'
 })
 export class GamerCardComponent {
-@Input('gamerInput') gamerIn: Member | undefined;
-apiUrl = environmetn.apiUrl;
+  @Input('gamerInput') gamerIn: Member | undefined;
+  apiUrl = environment.apiUrl;
 }

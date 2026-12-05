@@ -1,0 +1,22 @@
+<article class="card" [class.actions-open]="actionsOpen()">
+  <img
+    class="cover"
+    [src]="imageUrl()"
+    [alt]="game().title"
+    loading="lazy"
+    (error)="imageFailed.set(true)" />
+
+  <div class="glass">
+    <div class="title-box">
+      <h3 class="title">{{ game().title }}</h3>
+    </div>
+  </div>
+
+  <div class="actions-slot">
+    <app-game-actions
+      [radiusX]="125"
+      [radiusY]="75"
+      [(isOpen)]="actionsOpen"
+      (actionClick)="actionClick.emit($event)" />
+  </div>
+</article>

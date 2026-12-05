@@ -62,7 +62,7 @@ public sealed class PhotoModifySaveService : IPhotoModifySaveService
     #endregion
 
     #region Convert to Webp
-    public async Task<string> ConvertToWebp(IFormFile formFile, ObjectId userId, PhotoCategory photoCategory, PhotoType photoType)
+    public async Task<string> ConvertToWebp(IFormFile formFile, string userId, PhotoCategory photoCategory, PhotoType photoType)
     {
         using SKImage img = LoadImage(formFile);
 
@@ -74,7 +74,7 @@ public sealed class PhotoModifySaveService : IPhotoModifySaveService
 
     #region Resize Methods
 
-    public async Task<string> ResizeImageByScale(IFormFile formFile, ObjectId userId, int standardSizeIndex, PhotoCategory photoCategory)
+    public async Task<string> ResizeImageByScale(IFormFile formFile, string userId, int standardSizeIndex, PhotoCategory photoCategory)
     {
         ArgumentNullException.ThrowIfNull(formFile);
         if (standardSizeIndex < 0 || standardSizeIndex >= Dimensions.Length)
@@ -97,7 +97,7 @@ public sealed class PhotoModifySaveService : IPhotoModifySaveService
         return await SaveImage(data, userId, formFile.FileName, (int)Operation.ResizeByScale, photoCategory);
     }
 
-    public async Task<string> ResizeByPixel(IFormFile formFile, ObjectId userId, int widthIn, int heightIn, PhotoCategory photoCategory, PhotoType photoType)
+    public async Task<string> ResizeByPixel(IFormFile formFile, string userId, int widthIn, int heightIn, PhotoCategory photoCategory, PhotoType photoType)
     {
         ArgumentNullException.ThrowIfNull(formFile);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(widthIn);
@@ -118,7 +118,7 @@ public sealed class PhotoModifySaveService : IPhotoModifySaveService
         return await SaveGameImage(data, userId, formFile.FileName, (int)Operation.ResizeByPixel, photoCategory, photoType, widthIn, heightIn);
     }
 
-    public async Task<string> ResizeByPixel_Square(IFormFile formFile, ObjectId userId, int sideIn, PhotoCategory photoCategory)
+    public async Task<string> ResizeByPixel_Square(IFormFile formFile, string userId, int sideIn, PhotoCategory photoCategory)
     {
         ArgumentNullException.ThrowIfNull(formFile);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sideIn);
@@ -148,7 +148,7 @@ public sealed class PhotoModifySaveService : IPhotoModifySaveService
 
     #region Crop Methods
 
-    public async Task<string> Crop(IFormFile formFile, ObjectId userId, int widthIn, int heightIn, PhotoCategory photoCategory)
+    public async Task<string> Crop(IFormFile formFile, string userId, int widthIn, int heightIn, PhotoCategory photoCategory)
     {
         ArgumentNullException.ThrowIfNull(formFile);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(widthIn);
@@ -168,7 +168,7 @@ public sealed class PhotoModifySaveService : IPhotoModifySaveService
         return await SaveImage(data, userId, formFile.FileName, (int)Operation.Crop, photoCategory, widthIn, heightIn);
     }
 
-    public async Task<string> CropWithOriginalSide_Square(IFormFile formFile, ObjectId userId, PhotoCategory photoCategory)
+    public async Task<string> CropWithOriginalSide_Square(IFormFile formFile, string userId, PhotoCategory photoCategory)
     {
         ArgumentNullException.ThrowIfNull(formFile);
 
@@ -184,7 +184,7 @@ public sealed class PhotoModifySaveService : IPhotoModifySaveService
         return await SaveImage(data, userId, formFile.FileName, (int)Operation.Crop, photoCategory, side, side);
     }
 
-    public async Task<string> Crop_Square(IFormFile formFile, ObjectId userId, int sideIn, PhotoCategory photoCategory)
+    public async Task<string> Crop_Square(IFormFile formFile, string userId, int sideIn, PhotoCategory photoCategory)
     {
         ArgumentNullException.ThrowIfNull(formFile);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sideIn);
@@ -205,13 +205,13 @@ public sealed class PhotoModifySaveService : IPhotoModifySaveService
 
     #region Save Methods
 
-    private async Task<string> SaveImage(SKData data, ObjectId userId,
+    private async Task<string> SaveImage(SKData data, string userId,
         string fileName, int operation, PhotoCategory photoCategory, int? width = null, int? height = null, PhotoType? photoType = null)
     {
         ArgumentNullException.ThrowIfNull(data);
 
         string folder = Path.Combine(_env.WebRootPath, StorageRoot, photoCategory.ToString(),
-            userId.ToString());
+            userId);
 
         if (photoType is not null)
             folder = Path.Combine(folder, $"{photoType}");
@@ -235,13 +235,13 @@ public sealed class PhotoModifySaveService : IPhotoModifySaveService
         return filePath;
     }
 
-        private async Task<string> SaveGameImage(SKData data, ObjectId userId,
+        private async Task<string> SaveGameImage(SKData data, string userId,
         string fileName, int operation, PhotoCategory photoCategory, PhotoType photoType, int? width = null, int? height = null)
     {
         ArgumentNullException.ThrowIfNull(data);
 
         string folder = Path.Combine(_env.WebRootPath, StorageRoot, photoCategory.ToString(),
-            userId.ToString(), photoType.ToString(), Operations[operation]);
+            userId, photoType.ToString(), Operations[operation]);
 
         if (width is not null && height is not null)
             folder = Path.Combine(folder, $"{width}x{height}");
@@ -259,12 +259,12 @@ public sealed class PhotoModifySaveService : IPhotoModifySaveService
         return filePath;
     }
 
-    public async Task<string> SaveImageAsIs(IFormFile formFile, ObjectId userId, int operation, PhotoCategory photoCategory)
+    public async Task<string> SaveImageAsIs(IFormFile formFile, string userId, int operation, PhotoCategory photoCategory)
     {
         ArgumentNullException.ThrowIfNull(formFile);
 
-        string folder = Path.Combine(_env.WebRootPath, StorageRoot,
-            userId.ToString(), Operations[operation]);
+        string folder = Path.Combine(_env.WebRootPath, StorageRoot, photoCategory.ToString(),
+            userId, Operations[operation]);
         Directory.CreateDirectory(folder);
 
         string uniqueName = $"{Guid.NewGuid():N}_{ToWebpName(formFile.FileName)}";
@@ -281,12 +281,12 @@ public sealed class PhotoModifySaveService : IPhotoModifySaveService
         return filePath;
     }
 
-    public async Task<string> SaveGamePhotoAsIs(IFormFile formFile, ObjectId userId, int operation, PhotoCategory photoCategory, PhotoType photoType)
+    public async Task<string> SaveGamePhotoAsIs(IFormFile formFile, string userId, int operation, PhotoCategory photoCategory, PhotoType photoType)
     {
         ArgumentNullException.ThrowIfNull(formFile);
 
         string folder = Path.Combine(_env.WebRootPath, StorageRoot,photoCategory.ToString(),
-            userId.ToString(), photoType.ToString(), Operations[operation]);
+            userId, photoType.ToString(), Operations[operation]);
         Directory.CreateDirectory(folder);
 
         string uniqueName = $"{Guid.NewGuid():N}_{ToWebpName(formFile.FileName)}";

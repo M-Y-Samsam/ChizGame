@@ -1,0 +1,109 @@
+$bar-height: 45px;   // ارتفاع نوار در حالت عادی
+$bar-inset: 8px;     // فاصله‌ی نوار از لبه‌ها در حالت عادی
+$bar-radius: 12px;
+$actions-scale: 1.2; // اندازه‌ی کل دکمه‌ها
+$actions-bottom: 28px;
+
+:host {
+  display: block;
+}
+
+.card {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid #7e7e7e;
+  border-radius: 16px;
+  background: #151515;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.glass {
+  position: absolute;
+  left: $bar-inset;
+  right: $bar-inset;
+  bottom: $bar-inset;
+  height: $bar-height;
+  border-radius: $bar-radius;
+  overflow: hidden;
+  border: 1px solid #7e7e7e;
+
+  background: rgba(24, 24, 39, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  transition:
+    left 0.35s ease-out,
+    right 0.35s ease-out,
+    bottom 0.35s ease-out,
+    height 0.35s ease-out,
+    border-radius 0.35s ease-out,
+    border 0.35s ease-out;
+}
+
+.card:hover .glass {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  border-radius: 0;
+  border: none;
+}
+
+.title-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;   // وسط افقی
+  height: $bar-height;       // همون ارتفاع نوار، تا موقع هاور تایتل نپره
+  padding: 0 16px;
+  transition: transform 0.35s ease-out;
+}
+
+.card.actions-open .title-box {
+  transform: translateY(-80px);
+}
+
+.title {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.25;
+  text-align: center;
+  color: #f5f5ff;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.actions-slot {
+  position: absolute;
+  left: 50%;
+  bottom: $actions-bottom;
+  z-index: 2;
+  display: flex;
+
+  transform-origin: 50% 100%;
+  transform: translate(-50%, calc(100% + 56px)) scale($actions-scale);
+  transition: transform 0.35s ease-out;
+}
+
+.card:hover .actions-slot {
+  transform: translate(-50%, 0) scale($actions-scale);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass,
+  .title-box,
+  .actions-slot {
+    transition: none;
+  }
+}

@@ -1,0 +1,162 @@
+$tag-color: #3ddc84;       // رنگ تگ‌ها
+// $platform-color: #2ee6d0;  // رنگ پلتفرم‌ها
+
+$platform-color: #29a539; 
+
+:host {
+  --chip-color: #{$tag-color};
+
+  position: relative;
+  display: block;
+}
+
+:host([data-kind='platform']) {
+  --chip-color: #{$platform-color};
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- چیپ ---------- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 0 4px 0 12px;
+
+  border: 1px solid var(--chip-color);
+  border-radius: 8px;
+  background-color: rgba(24, 24, 39, 0.75);
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--chip-color) 16%, transparent),
+    color-mix(in srgb, var(--chip-color) 16%, transparent)
+  );
+  color: #f5f5ff;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.chip-label {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip-remove {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--chip-color);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+
+  mat-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+  }
+
+  &:hover {
+    background: var(--chip-color);
+    color: #151515;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 1px;
+  }
+}
+
+/* ---------- دکمه‌ی +N ---------- */
+
+.more-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--chip-color);
+  border-radius: 50%;
+  background: rgba(24, 24, 39, 0.85);
+  color: var(--chip-color);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    background: var(--chip-color);
+    color: #151515;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- پنجره‌ی +N ---------- */
+
+.popup {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  left: 0;
+
+  width: max-content;
+  max-width: min(460px, 80vw);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px;
+
+  border: 1px solid var(--chip-color);
+  border-radius: 14px;
+  background: rgba(24, 24, 39, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.5),
+    0 0 18px color-mix(in srgb, var(--chip-color) 25%, transparent);
+
+  transform-origin: top left;
+  transform: scale(0.9) translateY(-4px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.2s ease-out, opacity 0.2s ease-out, visibility 0.2s;
+
+  // پل نامرئی روی فاصله‌ی ۸px، تا موس موقع رفتن به پنجره از group بیرون نزنه
+  &::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 0;
+    right: 0;
+    height: 10px;
+  }
+
+  &.open {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup,
+  .chip-remove,
+  .more-btn {
+    transition: none;
+  }
+}

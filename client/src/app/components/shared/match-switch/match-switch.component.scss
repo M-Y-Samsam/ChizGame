@@ -1,0 +1,193 @@
+$tag-color: #3ddc84;       // رنگ تگ‌ها
+$platform-color: #29a539;  // رنگ پلتفرم‌ها
+
+:host {
+  --radio-color: #{$tag-color};
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+:host([data-kind='platform']) {
+  --radio-color: #{$platform-color};
+}
+
+.options {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 30px;
+}
+
+.radio-wrapper {
+  --radio-size: 22px;
+  --radio-shadow: color-mix(in srgb, var(--radio-color) 35%, transparent);
+  --radio-border: color-mix(in srgb, var(--radio-color) 70%, transparent);
+
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.radio-wrapper input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.checkmark {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: var(--radio-size);
+  height: var(--radio-size);
+  border: 2px solid var(--radio-border);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 15px var(--radio-shadow);
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+  &::before {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, var(--radio-color), $platform-color);
+    opacity: 0;
+    transform: scale(0) rotate(-45deg);
+    transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+}
+
+.dot {
+  z-index: 1;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: #1a1a1a;
+  transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.radio-wrapper input:checked ~ .checkmark {
+  animation: pulse 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+  &::before {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+.radio-wrapper:hover .checkmark {
+  border-color: var(--radio-color);
+  transform: scale(1.1);
+  box-shadow:
+    0 0 20px var(--radio-shadow),
+    0 0 40px var(--radio-shadow),
+    inset 0 0 10px var(--radio-shadow);
+}
+
+.radio-wrapper input:focus-visible ~ .checkmark {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 20px var(--radio-shadow);
+  }
+  50% {
+    transform: scale(0.9);
+    box-shadow:
+      0 0 30px var(--radio-shadow),
+      0 0 50px var(--radio-shadow);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 20px var(--radio-shadow);
+  }
+}
+
+.label {
+  margin-left: 10px;
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: var(--radio-color);
+  text-shadow: 0 0 10px var(--radio-shadow);
+  opacity: 0.9;
+  transition: all 0.3s;
+}
+
+.radio-wrapper:hover .label {
+  opacity: 1;
+  transform: translateX(3px);
+}
+
+/* نقطه‌های درخشان کنار هر گزینه؛ داخل padding نگه داشتم تا از پنل بیرون نزنن */
+.radio-wrapper::before,
+.radio-wrapper::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--radio-color);
+  opacity: 0;
+  transition: all 0.5s;
+}
+
+.radio-wrapper::before {
+  left: 2px;
+}
+
+.radio-wrapper::after {
+  right: 2px;
+}
+
+.radio-wrapper:hover::before {
+  opacity: 1;
+  transform: translateX(-20px);
+  box-shadow: 0 0 10px var(--radio-color);
+}
+
+.radio-wrapper:hover::after {
+  opacity: 1;
+  transform: translateX(20px);
+  box-shadow: 0 0 10px var(--radio-color);
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #9a9ab0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .checkmark,
+  .checkmark::before,
+  .dot,
+  .label,
+  .radio-wrapper::before,
+  .radio-wrapper::after {
+    transition: none;
+  }
+
+  .radio-wrapper input:checked ~ .checkmark {
+    animation: none;
+  }
+}

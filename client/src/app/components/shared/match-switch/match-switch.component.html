@@ -1,0 +1,19 @@
+<div class="options" role="radiogroup" [attr.aria-label]="'Match mode for ' + noun()">
+    <label class="radio-wrapper">
+        <input type="radio" [name]="name()" value="OR"
+            [checked]="value() === 'OR'"
+            (change)="value.set('OR')" >
+        <span class="checkmark"><span class="dot"></span></span>
+        <span class="label">Any</span>
+    </label>
+    
+    <label class="radio-wrapper">
+        <input type="radio" [name]="name()" value="AND"
+            [checked]="value() === 'AND'"
+            (change)="value.set('AND')" >
+        <span class="checkmark"><span class="dot"></span></span>
+        <span class="label">All</span>
+    </label>
+</div>
+
+<p class="hint">{{ hint() }}</p>

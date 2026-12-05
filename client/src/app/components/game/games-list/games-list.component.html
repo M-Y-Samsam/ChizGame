@@ -1,1 +1,112 @@
-<p>games-list works!</p>
+<div class="page-bg" aria-hidden="true"></div>
+
+<section class="games-container">
+    <aside class="filter-side">
+        <app-game-filter (apply)="onFilterApply($event)" (reset)="onFilterReset()" />
+    </aside>
+
+    <div class="games-side">
+        <header class="games-header">
+            <p class="total">
+                Total <span class="total-count">{{ pagination()?.totalItems ?? 0 }}</span> Games
+            </p>
+
+            <form class="search" role="search" (submit)="onSearchSubmit($event)">
+                <input
+                    class="search-input"
+                    type="text"
+                    name="search"
+                    autocomplete="off"
+                    maxlength="100"
+                    placeholder="Search title, developer or publisher"
+                    aria-label="Search games"
+                    [value]="searchInput()"
+                    (input)="onSearchInput($event)" />
+
+                @if (searchInput()) {
+                    <button type="button" class="search-clear" aria-label="Clear search"
+                        (click)="clearSearch()">
+                        <mat-icon>close</mat-icon>
+                    </button>
+                }
+
+                <button type="submit" class="search-btn" aria-label="Search">
+                    <mat-icon>search</mat-icon>
+                </button>
+            </form>
+
+            <div class="view-toggle" role="radiogroup" aria-label="View mode"
+                [attr.data-mode]="viewMode()">
+                <span class="thumb" aria-hidden="true"></span>
+
+                <button type="button" class="toggle-btn" role="radio"
+                    aria-label="Grid view"
+                    [class.active]="viewMode() === 'grid'"
+                    [attr.aria-checked]="viewMode() === 'grid'"
+                    (click)="changeViewMode('grid')">
+                    <mat-icon>grid_view</mat-icon>
+                </button>
+
+                <button type="button" class="toggle-btn" role="radio"
+                    aria-label="List view"
+                    [class.active]="viewMode() === 'list'"
+                    [attr.aria-checked]="viewMode() === 'list'"
+                    (click)="changeViewMode('list')">
+                    <mat-icon>view_list</mat-icon>
+                </button>
+            </div>
+        </header>
+
+        @if (tagChips().length > 0 || platformChips().length > 0) {
+    <div class="active-filters">
+        @if (tagChips().length > 0) {
+            <app-filter-chip-group
+                kind="tag"
+                [chips]="tagChips()"
+                (remove)="onRemoveTag($event)" />
+        }
+
+        @if (tagChips().length > 0 && platformChips().length > 0) {
+            <span class="chips-divider" aria-hidden="true"></span>
+        }
+
+        @if (platformChips().length > 0) {
+            <app-filter-chip-group
+                kind="platform"
+                [chips]="platformChips()"
+                (remove)="onRemovePlatform($event)" />
+        }
+    </div>
+}
+
+        <div class="games" [class.grid]="viewMode() === 'grid'" [class.list]="viewMode() === 'list'">
+            @for (game of games(); track game.id) {
+                @if (viewMode() === 'grid') {
+                    <app-game-card-grid [game]="game" (actionClick)="onGameAction(game, $event)" />
+                } @else {
+                    <app-game-card-list
+                        [game]="game"
+                        (actionClick)="onGameAction(game, $event)"
+                        (tagClick)="onTagClick($event)" />
+                }
+            } @empty {
+            <div class="empty">
+                <mat-icon>search_off</mat-icon>
+                <h3>No games found</h3>
+                <p>Try a different search or change the filters.</p>
+                    
+                @if (gameParams.search) {
+                    <button type="button" class="empty-btn" (click)="clearSearch()">
+                        Clear search
+                    </button>
+                }
+            </div>
+}
+        </div>
+
+        <app-numeric-paginator [currentPage]="pagination()?.currentPage ?? 1"
+            [totalPage]="pagination()?.totalPages ?? 1" [pageSize]="gameParams.pageSize"
+            [pageSizeOptions]="pageSizeOptions()" (pageChange)="onPageChange($event)"
+            (pageSizeChange)="onPageSizeChange($event)" />
+    </div>
+</section>

@@ -1,1 +1,3 @@
-{}
+{
+    "catClapping.enabledCommands": ["dotnet"]
+}

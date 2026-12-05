@@ -3,6 +3,12 @@
 html,
 body {
     height: 100%;
+    
+    scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
 }
 
 body {
@@ -37,3 +43,4 @@ input:-webkit-autofill:active {
   --mat-outlined-button-focus-state-layer-opacity: 0;
   --mat-outlined-button-pressed-state-layer-opacity: 0;
 }
+

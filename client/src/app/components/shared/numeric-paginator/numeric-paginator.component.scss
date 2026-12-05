@@ -1,0 +1,195 @@
+$green: #3ddc84;
+$border: rgba(126, 126, 126, 0.55);
+
+:host {
+    display: flex;
+    justify-content: center;
+    pointer-events: none; // کنار نوار روی کارت‌ها کلیک رو نبلعه
+}
+
+.paginator {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 1rem;
+    padding: 8px 14px;
+
+    border: 1px solid $border;
+    border-radius: 999px;
+    background: rgba(24, 24, 39, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+
+.pages {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+
+    // عرض پهن‌ترین حالت: ‹ + ۶ عدد + ... + › = ۸ دکمه و یه نقطه‌چین
+    width: calc(8 * 38px + 20px + 8 * 0.4rem);
+    max-width: 100%;
+}
+
+.page-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: #c9c9d6;
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease,
+        box-shadow 0.2s ease;
+
+    &:hover:not(:disabled):not(.active) {
+        border-color: $green;
+        color: $green;
+    }
+
+    &.active {
+        background: $green;
+        border-color: $green;
+        color: #151515;
+        font-weight: 700;
+        box-shadow: 0 0 16px rgba($green, 0.6);
+    }
+
+    &:disabled {
+        opacity: 0.35;
+        cursor: default;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+    }
+}
+
+.dots {
+    width: 20px;
+    text-align: center;
+    color: #7e7e7e;
+    user-select: none;
+}
+
+.separator {
+    align-self: stretch;
+    width: 1px;
+    margin: 6px 0;
+    background: $border;
+}
+
+/* ---------- انتخابگر اندازه‌ی صفحه ---------- */
+
+.size-box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.size-label {
+    font-size: 0.85rem;
+    color: #c9c9d6;
+}
+
+.size-select {
+    box-sizing: border-box;
+    width: 72px;
+    padding: 6px 10px;
+    border: 1px solid $border;
+    border-radius: 999px;
+
+    --mat-select-enabled-trigger-text-color: #f5f5ff;
+    --mat-select-enabled-arrow-color: #{$green};
+    --mat-select-focused-arrow-color: #{$green};
+    color: #f5f5ff;
+    font-size: 0.9rem;
+
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+        border-color: $green;
+    }
+
+    // وقتی منو بازه
+    &[aria-expanded='true'] {
+        border-color: $green;
+        box-shadow: 0 0 14px rgba($green, 0.45);
+        border-radius: 20px;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+    }
+
+    // فلش موقع باز بودن برعکس بشه
+    ::ng-deep .mat-mdc-select-arrow {
+        transition: transform 0.25s ease;
+    }
+
+    &[aria-expanded='true'] ::ng-deep .mat-mdc-select-arrow {
+        transform: rotate(180deg);
+    }
+}
+
+/* پنل بازشونده توی overlay رندر می‌شه، پس باید ::ng-deep باشه */
+::ng-deep .size-panel.mat-mdc-select-panel {
+    // ۱۱px = padding(10) + border(1) خود select، تا پنل دقیق زیر/بالای اون بشینه
+    margin: 8px 0 8px -11px;
+    padding: 5px;
+
+    background: rgba(24, 24, 39, 0.72);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border: 1px solid rgba(61, 220, 132, 0.5);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 18px rgba(61, 220, 132, 0.15);
+
+    .mat-mdc-option {
+        min-height: 34px;
+        padding: 0;
+        border-radius: 999px;
+        justify-content: center;
+        color: #f5f5ff;
+        transition: background 0.15s ease;
+
+        .mdc-list-item__primary-text {
+            width: 100%;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        &:hover:not(.mdc-list-item--disabled),
+        &.mat-mdc-option-active {
+            background: rgba(61, 220, 132, 0.15);
+        }
+
+        &.mdc-list-item--selected {
+            background: rgba(61, 220, 132, 0.32);
+
+            .mdc-list-item__primary-text {
+                color: #3ddc84;
+                font-weight: 600;
+            }
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .page-btn,
+    .size-select {
+        transition: none;
+    }
+}

@@ -1,0 +1,42 @@
+<div class="group" #wrap (mouseleave)="onWrapLeave()">
+  @for (chip of visibleChips(); track chip.value) {
+    <span class="chip">
+      <span class="chip-label">{{ chip.label }}</span>
+      <button
+        type="button"
+        class="chip-remove"
+        [attr.aria-label]="'Remove ' + chip.label"
+        (click)="onRemove(chip.value)">
+        <mat-icon>close</mat-icon>
+      </button>
+    </span>
+  }
+
+  @if (hiddenCount() > 0) {
+    <button
+      type="button"
+      class="more-btn"
+      aria-label="Show all"
+      [attr.aria-expanded]="popupOpen()"
+      (mouseenter)="onMoreEnter()"
+      (mouseleave)="onMoreLeave()"
+      (click)="onMoreClick()">
+      +{{ hiddenCount() }}
+    </button>
+
+    <div class="popup" [class.open]="popupOpen()">
+      @for (chip of chips(); track chip.value) {
+        <span class="chip">
+          <span class="chip-label">{{ chip.label }}</span>
+          <button
+            type="button"
+            class="chip-remove"
+            [attr.aria-label]="'Remove ' + chip.label"
+            (click)="onRemove(chip.value)">
+            <mat-icon>close</mat-icon>
+          </button>
+        </span>
+      }
+    </div>
+  }
+</div>

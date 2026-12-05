@@ -1,0 +1,318 @@
+$green: #3ddc84;
+$navbar-offset: 6.5rem; // اگه فیلتر زیر نوبار رفت یا زیادی پایین بود، همین رو کم/زیاد کن
+
+:host {
+    display: block;
+}
+
+/* ---------- بک‌گراند ثابت ---------- */
+
+.page-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background: #0b0d12 url('/images/neon-green-aurora-energy-field.webp') center / cover no-repeat;
+}
+
+/* ---------- چیدمان ---------- */
+
+.games-container {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+    padding: 7rem 1.5rem 1.5rem;
+}
+
+.filter-side {
+    position: sticky;
+    top: $navbar-offset;
+    color: #c9c9d6;
+}
+
+.games-header {
+    display: grid;
+    grid-template-columns: 1fr minmax(280px, 560px) 1fr;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1rem;
+
+    .total {
+        justify-self: start;
+        margin: 0;
+        font-size: 1.1rem;
+        color: #c9c9d6;
+        white-space: nowrap;
+
+        .total-count {
+            color: $green;
+            font-weight: 700;
+        }
+    }
+}
+
+.games {
+    display: grid;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+
+    &.grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    &.list {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------- حالت بدون نتیجه ---------- */
+
+.empty {
+    grid-column: 1 / -1; // کل عرض گرید، نه فقط یه خونه
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 3rem 1.5rem;
+    text-align: center;
+
+    border: 1px solid #7e7e7e;
+    border-radius: 16px;
+    background: rgba(24, 24, 39, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
+    mat-icon {
+        width: 56px;
+        height: 56px;
+        font-size: 56px;
+        color: $green;
+        filter: drop-shadow(0 0 12px rgba($green, 0.5));
+    }
+
+    h3 {
+        margin: 0.5rem 0 0;
+        font-size: 1.25rem;
+        color: #f5f5ff;
+    }
+
+    p {
+        margin: 0;
+        color: #c9c9d6;
+    }
+}
+
+.empty-btn {
+    margin-top: 1rem;
+    padding: 8px 22px;
+    border: 1px solid $green;
+    border-radius: 999px;
+    background: transparent;
+    color: $green;
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+
+    &:hover {
+        background: $green;
+        color: #151515;
+    }
+}
+
+.games-side {
+    display: flex;
+    flex-direction: column;
+
+    // ارتفاع صفحه منهای padding بالا (7rem) و پایین (1.5rem) کانتینر
+    min-height: calc(100vh - 8.5rem);
+    min-height: calc(100dvh - 8.5rem);
+}
+
+app-numeric-paginator {
+    position: sticky;
+    bottom: 1rem;
+    z-index: 5;
+    margin-top: auto; // وقتی لیست کوتاهه، پجینیشن ته ستون می‌شینه
+}
+
+/* ---------- ردیف فیلترهای فعال ---------- */
+
+.active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1rem;
+}
+
+.chips-divider {
+    flex: none;
+    width: 1px;
+    height: 24px;
+    border-radius: 1px;
+    background: rgba(126, 126, 126, 0.7);
+}
+
+/* ---------- جست‌وجو ---------- */
+
+.search {
+    width: 100%;
+    height: 46px;
+
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 5px 0 18px;
+
+    border: 1px solid #7e7e7e;
+    border-radius: 999px;
+    background: rgba(24, 24, 39, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:focus-within {
+        border-color: $green;
+        box-shadow: 0 0 14px rgba($green, 0.35);
+    }
+}
+
+.search-input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #f5f5ff;
+    font: inherit;
+    font-size: 0.95rem;
+
+    &::placeholder {
+        color: #9a9ab0;
+    }
+}
+
+.search-clear,
+.search-btn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+
+    mat-icon {
+        width: 20px;
+        height: 20px;
+        font-size: 20px;
+    }
+}
+
+.search-clear {
+    width: 30px;
+    height: 30px;
+    background: transparent;
+    color: #c9c9d6;
+    transition: color 0.2s ease, background 0.2s ease;
+
+    &:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.1);
+    }
+}
+
+.search-btn {
+    width: 36px;
+    height: 36px;
+    background: $green;
+    color: #151515;
+    box-shadow: 0 0 12px rgba($green, 0.5);
+    transition: box-shadow 0.2s ease;
+
+    &:hover {
+        box-shadow: 0 0 18px rgba($green, 0.85);
+    }
+
+    &:focus-visible,
+    &.search-clear:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+    }
+}
+
+/* ---------- تاگل grid / list ---------- */
+
+$toggle-w: 46px;
+$toggle-h: 36px;
+$toggle-pad: 4px;
+
+.view-toggle {
+    justify-self: end;
+    position: relative;
+    display: inline-flex;
+    padding: $toggle-pad;
+    border: 1px solid #7e7e7e;
+    border-radius: 999px;
+    background: rgba(24, 24, 39, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.thumb {
+    position: absolute;
+    top: $toggle-pad;
+    left: $toggle-pad;
+    width: $toggle-w;
+    height: $toggle-h;
+    border-radius: 999px;
+    background: $green;
+    box-shadow: 0 0 14px rgba($green, 0.6);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.view-toggle[data-mode='list'] .thumb {
+    transform: translateX(100%);
+}
+
+.toggle-btn {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: $toggle-w;
+    height: $toggle-h;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #c9c9d6;
+    cursor: pointer;
+    transition: color 0.3s ease-out;
+
+    &:hover {
+        color: #fff;
+    }
+
+    &.active {
+        color: #151515;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .thumb,
+    .toggle-btn {
+        transition: none;
+    }
+}

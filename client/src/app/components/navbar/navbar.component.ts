@@ -8,7 +8,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatListModule } from '@angular/material/list';
-import { environmetn } from '../../environments/environmet.development';
+import { environment } from '../../../environments/environment.development';
 
 @Component({
   selector: 'app-navbar',
@@ -22,7 +22,9 @@ import { environmetn } from '../../environments/environmet.development';
 })
 export class NavbarComponent {
   accountService = inject(AccountService);
-  apiUrl = environmetn.apiUrl;
+  apiUrl = environment.apiUrl;
+  registerIsClicking = false;
+  loginIsClicking = false;
 
   logOut(): void {
     this.accountService.logout();

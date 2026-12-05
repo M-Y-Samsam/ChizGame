@@ -1,0 +1,102 @@
+<div class="filter-box">
+    <h2 class="filter-title">Filters</h2>
+
+    <div class="filter-body">
+        <section class="sort-row">
+            <div class="field">
+                <span class="field-label" id="order-by-label">Sort By</span>
+
+                <mat-select
+                    class="select"
+                    panelClass="filter-select-panel"
+                    panelWidth="auto"
+                    hideSingleSelectionIndicator
+                    disableOptionCentering
+                    aria-labelledby="order-by-label"
+                    [value]="orderBy()"
+                    (selectionChange)="onOrderByChange($event.value)">
+                    
+                    @for (option of sortOptions; track option.value) {
+                        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                    }
+                </mat-select>
+            </div>
+
+            <div class="field">
+                <span class="field-label" id="then-by-label">Then By</span>
+
+                <mat-select
+                    class="select"
+                    panelClass="filter-select-panel"
+                    panelWidth="auto"
+                    hideSingleSelectionIndicator
+                    disableOptionCentering
+                    aria-labelledby="then-by-label"
+                    [value]="thenBy()"
+                    (selectionChange)="onThenByChange($event.value)">
+
+                    @for (option of thenByOptions(); track option.value) {
+                        <mat-option [value]="option.value"> {{option.label}} </mat-option>
+                    }
+                </mat-select>
+            </div>
+        </section>
+
+        <p class="hint">Then By is used to order games that tie on Sort By.</p>
+
+        <section class="range">
+            <div class="range-head">
+                <span class="field-label">Age Rating</span>
+                <span class="range-value">{{ ageText() }}</span>
+            </div>
+
+            <mat-slider class="slider" min="0" [max]="ageLastIndex" step="1"
+                discrete showTickMarks [displayWith]="formatAge">
+                <input matSliderStartThumb aria-label="Minimum age"
+                    [value]="ageStart()" (valueChange)="ageStart.set($event)" />
+                <input matSliderEndThumb aria-label="Maximum age"
+                    [value]="ageEnd()" (valueChange)="ageEnd.set($event)" />
+            </mat-slider>
+        </section>
+
+        <section class="range">
+            <div class="range-head">
+                <span class="field-label">Size</span>
+                <span class="range-value">{{ sizeText() }}</span>
+            </div>
+
+            <mat-slider class="slider" min="0" [max]="sizeSliderMax" step="1"
+                discrete [displayWith]="formatSize">
+                <input matSliderStartThumb aria-label="Minimum size in GB"
+                    [value]="sizeStart()" (valueChange)="sizeStart.set($event)" />
+                <input matSliderEndThumb aria-label="Maximum size in GB"
+                    [value]="sizeEnd()" (valueChange)="sizeEnd.set($event)" />
+            </mat-slider>
+        </section>
+
+        <app-option-picker kind="tag" title="Tags" placeholder="Search tags..."
+            [groups]="tagGroups" [(selected)]="tags" />
+
+            <app-match-switch kind="tag" noun="tags" [(value)]="tagMode" />
+
+        <app-option-picker
+            kind="platform"
+            title="platforms"
+            placeholder="Search platforms..."
+            [groups]="platformGroups"
+            [(selected)]="platforms" />
+
+            <app-match-switch kind="platform" noun="platforms" [(value)]="platformMode" />
+    </div>
+
+    <div class="filter-footer">
+        <button type="button" class="btn btn-reset" (click)="onReset()">
+            <mat-icon>restart_alt</mat-icon>
+            Reset
+        </button>
+
+        <button type="button" class="btn btn-apply" (click)="onApply()">
+            Apply
+        </button>
+    </div>
+</div>

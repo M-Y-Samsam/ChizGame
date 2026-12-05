@@ -1,0 +1,71 @@
+<article class="row">
+  <div class="cover-box">
+    <img
+      class="cover"
+      [src]="imageUrl()"
+      [alt]="game().title"
+      loading="lazy"
+      (error)="imageFailed.set(true)" />
+
+    <div class="glass"></div>
+
+    <div class="actions-slot">
+      <app-game-actions
+      [radiusX]="58"
+      [radiusY]="125"
+      [arcSize]="48"
+      [topLift]="12"
+      [topSpread]="14"
+      (actionClick)="actionClick.emit($event)" />
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3 class="title">{{ game().title }}</h3>
+    <p class="desc">{{ game().shortDes }}</p>
+
+    <div class="badges">
+      <span class="badge"><mat-icon>verified_user</mat-icon>{{ ageLabel() }}</span>
+      <span class="badge"><mat-icon>groups</mat-icon>{{ playersLabel }}</span>
+      <span class="badge"><mat-icon>wifi</mat-icon>{{ modeLabel }}</span>
+      <span class="badge"><mat-icon>star</mat-icon>{{ game().criticRating }}/100</span>
+      <span class="badge"><mat-icon>storage</mat-icon>{{ game().size }} GB</span>
+      @if (game().releaseDate) {
+        <span class="badge">
+          <mat-icon>calendar_month</mat-icon>{{ game().releaseDate | date: 'd MMM y' }}
+        </span>
+      }
+    </div>
+
+    <span class="divider" aria-hidden="true"></span>
+
+    <div class="tags" #tagsWrap (mouseleave)="onWrapLeave()">
+      @for (tag of visibleTags(); track tag) {
+        <button type="button" class="tag" (click)="onTagClick(tag)">
+          {{ tagLabel(tag) }}
+        </button>
+      }
+
+      @if (hiddenCount() > 0) {
+        <button
+          type="button"
+          class="more-btn"
+          aria-label="Show all tags"
+          [attr.aria-expanded]="tagsOpen()"
+          (mouseenter)="onMoreEnter()"
+          (mouseleave)="onMoreLeave()"
+          (click)="onMoreClick()">
+          +{{ hiddenCount() }}
+        </button>
+
+        <div class="tags-popup" [class.open]="tagsOpen()">
+          @for (tag of allTags(); track tag) {
+            <button type="button" class="tag" (click)="onTagClick(tag)">
+              {{ tagLabel(tag) }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</article>
