@@ -31,7 +31,7 @@ public class UserRepository : IUserRepository
     }
     public async Task<UpdateResult?> UpdateByIdAsync(string userIdHashed, UserUpdateDto userInput, CancellationToken cancellationToken)
     {
-        ObjectId? userId = await _tokenService.GetActualUserId(userIdHashed, cancellationToken);
+        ObjectId? userId = await _tokenService.GetActualUserIdAsync(userIdHashed, cancellationToken);
 
         if (userId is null) return null;
 
@@ -45,7 +45,7 @@ public class UserRepository : IUserRepository
 
     public async Task<Photo?> UploadPhotoAsync(IFormFile file, string userIdHashed, CancellationToken cancellationToken)
     {
-        ObjectId? userId = await _tokenService.GetActualUserId(userIdHashed, cancellationToken);
+        ObjectId? userId = await _tokenService.GetActualUserIdAsync(userIdHashed, cancellationToken);
 
         if (userId is null) return null;
 
@@ -73,7 +73,7 @@ public class UserRepository : IUserRepository
 
     public async Task<UpdateResult?> DeleltePhotoAsync(string userIdHashed, CancellationToken cancellationToken)
     {
-        ObjectId? userId = await _tokenService.GetActualUserId(userIdHashed, cancellationToken);
+        ObjectId? userId = await _tokenService.GetActualUserIdAsync(userIdHashed, cancellationToken);
 
         if (userId is null) return null;
 

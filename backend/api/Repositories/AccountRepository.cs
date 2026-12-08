@@ -102,7 +102,7 @@ namespace api.Repositories
         [Authorize]
         public async Task<DeleteResult?> DeleteResultAsync(string userIdHashed, CancellationToken cancellationToken)
         {
-            ObjectId? userId = await _tokenService.GetActualUserId(userIdHashed, cancellationToken);
+            ObjectId? userId = await _tokenService.GetActualUserIdAsync(userIdHashed, cancellationToken);
 
             Gamer gamer = await _collection.Find<Gamer>(doc => doc.Id == userId).FirstOrDefaultAsync(cancellationToken);
 
@@ -113,7 +113,7 @@ namespace api.Repositories
 
         public async Task<LoggedInDto?> ReloadLoggedInAsync(string userIdHashed, string Token, CancellationToken cancellationToken)
         {
-            ObjectId? userId = await _tokenService.GetActualUserId(userIdHashed, cancellationToken);
+            ObjectId? userId = await _tokenService.GetActualUserIdAsync(userIdHashed, cancellationToken);
 
             Gamer? gamer = await _collection.Find(doc => doc.Id == userId).FirstOrDefaultAsync(cancellationToken);
 
@@ -129,7 +129,7 @@ namespace api.Repositories
             UpdateDefinition<Gamer> updateLastActive = Builders<Gamer>.Update
             .Set(user => user.LastActive, DateTime.UtcNow);
 
-            ObjectId? userId = await _tokenService.GetActualUserId(userIdHashed, cancellationToken);
+            ObjectId? userId = await _tokenService.GetActualUserIdAsync(userIdHashed, cancellationToken);
 
             return await _collection.UpdateOneAsync(doc => doc.Id == userId, updateLastActive, null, cancellationToken);
         }

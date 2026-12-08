@@ -16,7 +16,7 @@ public class MemberController(IMemberRepository memberRepository, ITokenService 
         if (userIdHashed is null)
             return Unauthorized("You are not login. Please login again");
 
-        ObjectId? userId = await tokenService.GetActualUserId(userIdHashed, cancellationToken);
+        ObjectId? userId = await tokenService.GetActualUserIdAsync(userIdHashed, cancellationToken);
 
         if (userId is null)
             return Unauthorized("You are not login. Please login again");

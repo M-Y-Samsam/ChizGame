@@ -63,7 +63,7 @@ public class TokenService : ITokenService
         return tokenHandler.WriteToken(token);
     }
 
-    public async Task<ObjectId?> GetActualUserId(string? userIdHashed, CancellationToken cancellationToken)
+    public async Task<ObjectId?> GetActualUserIdAsync(string? userIdHashed, CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(userIdHashed)) return null;
 
