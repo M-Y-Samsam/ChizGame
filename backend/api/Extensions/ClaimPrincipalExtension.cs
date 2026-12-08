@@ -4,7 +4,7 @@ namespace api.Extensions;
 
 public static class ClaimPrincipalExtension
 {
-    public static string? GetUserId(this ClaimsPrincipal usser)
+    public static string? GetHashedUserId(this ClaimsPrincipal usser)
     {
         return usser.FindFirst(ClaimTypes.NameIdentifier)?.Value;
     }

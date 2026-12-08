@@ -9,7 +9,7 @@ public class UserController(IUserRepository userRepository) : BaseApiController
     [HttpPut("update")]
     public async Task<ActionResult<Response>> UpdateById(UserUpdateDto userInput, CancellationToken cancellationToken)
     {
-        var userId = User.GetUserId();
+        var userId = User.GetHashedUserId();
 
         if (userId is null) return Unauthorized("you are not login. Please login again");
 
@@ -25,7 +25,7 @@ public class UserController(IUserRepository userRepository) : BaseApiController
     {
         if (file is null) return BadRequest("no file selcted for this request");
 
-        string? userIdHashed = User.GetUserId();
+        string? userIdHashed = User.GetHashedUserId();
 
         if (userIdHashed is null) return BadRequest("you are not logged in. please log in again");
 
@@ -39,7 +39,7 @@ public class UserController(IUserRepository userRepository) : BaseApiController
     [HttpDelete("delete-photo")]
     public async Task<ActionResult<Response>> DeletePhoto(CancellationToken cancellationToken)
     {
-        string? userId = User.GetUserId();
+        string? userId = User.GetHashedUserId();
 
         if (string.IsNullOrEmpty(userId)) return Unauthorized("you are not logged in. please log in again");
 

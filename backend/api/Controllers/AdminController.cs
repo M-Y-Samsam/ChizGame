@@ -17,7 +17,7 @@ public class AdminController(IAdminRepository _adminRepository) : BaseApiControl
     [HttpPut("delete-user/{targetUserName}")]
     public async Task<ActionResult<Response>> DeleteUser(string targetUserName, CancellationToken cancellationToken)
     {
-        string? userId = User.GetUserId();
+        string? userId = User.GetHashedUserId();
 
         if (userId is null) return Unauthorized();
 

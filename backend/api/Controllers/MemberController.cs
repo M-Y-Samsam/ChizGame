@@ -11,7 +11,7 @@ public class MemberController(IMemberRepository memberRepository, ITokenService 
     [HttpGet("get-all")]
     public async Task<ActionResult<IEnumerable<MemberDto>>> GetAllGamers([FromQuery] MemberParams memberParams, CancellationToken cancellationToken)
     {
-        var userIdHashed = User.GetUserId();
+        var userIdHashed = User.GetHashedUserId();
 
         if (userIdHashed is null)
             return Unauthorized("You are not login. Please login again");

@@ -59,7 +59,7 @@ public class AccountController(IAccountRepository accountRepository) : BaseApiCo
         if (string.IsNullOrEmpty(token))
             return Unauthorized("Token is expired or invalid. Login again.");
 
-        string? userId = User.GetUserId();
+        string? userId = User.GetHashedUserId();
 
         if (userId is null)
             return Unauthorized();
