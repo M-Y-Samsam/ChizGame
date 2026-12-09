@@ -20,7 +20,7 @@ public class LogUserActivity(ILogger<LogUserActivity> _logger) : IAsyncActionFil
         if (resultNext.HttpContext.User.Identity is not null && !resultNext.HttpContext.User.Identity.IsAuthenticated)
             return;
 
-        string? loggedInUserId = resultNext.HttpContext.User.GetUserId();
+        string? loggedInUserId = resultNext.HttpContext.User.GetHashedUserId();
 
         if (string.IsNullOrEmpty(loggedInUserId))
         {

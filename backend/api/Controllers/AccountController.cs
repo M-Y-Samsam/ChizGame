@@ -59,14 +59,14 @@ public class AccountController(IAccountRepository accountRepository) : BaseApiCo
         if (string.IsNullOrEmpty(token))
             return Unauthorized("Token is expired or invalid. Login again.");
 
-        string? userId = User.GetHashedUserId();
+        string? userIdHashed = User.GetHashedUserId();
 
-        if (userId is null)
+        if (userIdHashed is null)
             return Unauthorized();
 
         // get loggedInDto
         LoggedInDto? loggedInDto =
-            await accountRepository.ReloadLoggedInAsync(userId, token, cancellationToken);
+            await accountRepository.ReloadLoggedInAsync(userIdHashed, token, cancellationToken);
 
         return loggedInDto is null ? Unauthorized("User is logged out or unauthorized. Login again") : loggedInDto;
     }

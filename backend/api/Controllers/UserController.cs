@@ -9,11 +9,11 @@ public class UserController(IUserRepository userRepository) : BaseApiController
     [HttpPut("update")]
     public async Task<ActionResult<Response>> UpdateById(UserUpdateDto userInput, CancellationToken cancellationToken)
     {
-        var userId = User.GetHashedUserId();
+        var userIdHashed = User.GetHashedUserId();
 
-        if (userId is null) return Unauthorized("you are not login. Please login again");
+        if (userIdHashed is null) return Unauthorized("you are not login. Please login again");
 
-        UpdateResult? result = await userRepository.UpdateByIdAsync(userId, userInput, cancellationToken);
+        UpdateResult? result = await userRepository.UpdateByIdAsync(userIdHashed, userInput, cancellationToken);
 
         return result is null || result.ModifiedCount == 0
         ? BadRequest("Update failed, Try again later")
@@ -39,11 +39,11 @@ public class UserController(IUserRepository userRepository) : BaseApiController
     [HttpDelete("delete-photo")]
     public async Task<ActionResult<Response>> DeletePhoto(CancellationToken cancellationToken)
     {
-        string? userId = User.GetHashedUserId();
+        string? userIdHashed = User.GetHashedUserId();
 
-        if (string.IsNullOrEmpty(userId)) return Unauthorized("you are not logged in. please log in again");
+        if (string.IsNullOrEmpty(userIdHashed)) return Unauthorized("you are not logged in. please log in again");
 
-        UpdateResult? updateResult = await userRepository.DeleltePhotoAsync(userId, cancellationToken);
+        UpdateResult? updateResult = await userRepository.DeleltePhotoAsync(userIdHashed, cancellationToken);
 
         return updateResult is null || !updateResult.IsModifiedCountAvailable
         ? BadRequest("photo deletion is failed.")
