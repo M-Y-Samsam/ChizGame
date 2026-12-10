@@ -1,3 +1,5 @@
+using api.DTOs.Helpers;
+using api.Enums;
 using AspNetCore.Identity.MongoDbCore.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -21,7 +23,7 @@ namespace api.Repositories
         }
         #endregion
 
-        public async Task<LoggedInDto?> RegisterAsync(RegisterDto userInput, CancellationToken cancellationToken)
+        public async Task<OperationResult<LoggedInDto>> RegisterAsync(RegisterDto userInput, CancellationToken cancellationToken)
         {
             Gamer gamer = Mappers.ConvertRegisterDtoToGamer(userInput);
 
@@ -29,97 +31,120 @@ namespace api.Repositories
 
             if (!userCreationResult.Succeeded)
             {
-                var errors = userCreationResult.Errors
-                .Select(e => e.Description)
-                .ToList();
-
-                return new LoggedInDto
-                {
-                    Errors = errors
-                };
+                return OperationResult<LoggedInDto>.Failure(
+                    new CustomError(
+                        Code: ErrorCode.NetIdentityFailed,
+                        Message: userCreationResult.Errors.Select(e => e.Description).FirstOrDefault()
+                    )
+                );
             }
 
             IdentityResult roleReslt = await _userManager.AddToRoleAsync(gamer, "gamer");
 
             if (!roleReslt.Succeeded)
             {
-                var roleErrors = roleReslt.Errors
-                .Select(e => e.Description)
-                .ToList();
-
-                return new LoggedInDto
-                {
-                    Errors = roleErrors
-                };
+                return OperationResult<LoggedInDto>.Failure(
+                    new CustomError(
+                        Code: ErrorCode.NetIdentityRoleFailed,
+                        Message: roleReslt.Errors.Select(e => e.Description).FirstOrDefault()
+                    )
+                );
             }
 
             string? token = await _tokenService.CreateTokenAsync(gamer, cancellationToken);
 
             if (string.IsNullOrEmpty(token))
             {
-                return new LoggedInDto
-                {
-                    Errors = new List<string> { "Fieled to gnerate authentication token." }
-                };
+                return OperationResult<LoggedInDto>.Failure(
+                    new CustomError(
+                        Code: ErrorCode.TokenGenerationFailed,
+                        Message: "Token generation failed"
+                    )
+                );
             }
 
-            return Mappers.ConvertGamerToLoggedInDto(gamer, token);
+            return OperationResult<LoggedInDto>.Success(Mappers.ConvertGamerToLoggedInDto(gamer, token));
         }
 
-        public async Task<LoggedInDto?> LoginAsync(LogInDto userInput, CancellationToken cancellationToken)
+        public async Task<OperationResult<LoggedInDto>> LoginAsync(LogInDto userInput, CancellationToken cancellationToken)
         {
             Gamer? gamer = await _userManager.FindByNameAsync(userInput.Name);
 
             if (gamer is null)
             {
-                return new LoggedInDto
-                {
-                    IsWrongCred = true
-                };
+                return OperationResult<LoggedInDto>.Failure(
+                    new CustomError(
+                        Code: ErrorCode.WrongCreds,
+                        Message: "Wrong Creds!"
+                    )
+                );
             }
 
             bool isPassCorrect = await _userManager.CheckPasswordAsync(gamer, userInput.Password);
 
             if (!isPassCorrect)
             {
-                return new LoggedInDto
-                {
-                    IsWrongCred = true
-                };
+                return OperationResult<LoggedInDto>.Failure(
+                    new CustomError(
+                        Code: ErrorCode.WrongCreds,
+                        Message: "Wrong creds!"
+                    )
+                );
             }
 
             string? token = await _tokenService.CreateTokenAsync(gamer, cancellationToken);
 
             if (string.IsNullOrEmpty(token))
-                return new LoggedInDto
-                {
-                    Errors = new List<string> { "Fieled to gnerate authentication token." }
-                };
+                return OperationResult<LoggedInDto>.Failure(
+                    new CustomError(
+                        Code: ErrorCode.TokenGenerationFailed,
+                        Message: "Token generation failed"
+                    )
+                );
 
-            return Mappers.ConvertGamerToLoggedInDto(gamer, token);
+            return OperationResult<LoggedInDto>.Success(Mappers.ConvertGamerToLoggedInDto(gamer, token));
         }
 
         [Authorize]
-        public async Task<DeleteResult?> DeleteResultAsync(string userIdHashed, CancellationToken cancellationToken)
+        public async Task<OperationResult<DeleteResult>> DeleteResultAsync(string userIdHashed, CancellationToken cancellationToken)
         {
             ObjectId? userId = await _tokenService.GetActualUserIdAsync(userIdHashed, cancellationToken);
+
+            if (userId is null) return OperationResult<DeleteResult>.Failure(
+                new CustomError(
+                    Code: ErrorCode.Unauthorized,
+                    Message: "You are not login. Please login again."
+                )
+            );
 
             Gamer gamer = await _collection.Find<Gamer>(doc => doc.Id == userId).FirstOrDefaultAsync(cancellationToken);
 
-            if (gamer is null) return null;
+            // if (gamer is null) return OperationResult<DeleteResult>.Failure(
+            //     new CustomError(
+            //         Code: ErrorCode.Unauthorized
+            //         Message: "You are not login. Please login again."
+            //     )
+            // );
 
-            return await _collection.DeleteOneAsync<Gamer>(doc => doc.Id == userId, cancellationToken);
+            return OperationResult<DeleteResult>.Success(
+                await _collection.DeleteOneAsync<Gamer>(doc => doc.Id == userId, cancellationToken)
+                );
         }
 
-        public async Task<LoggedInDto?> ReloadLoggedInAsync(string userIdHashed, string Token, CancellationToken cancellationToken)
+        public async Task<OperationResult<LoggedInDto>> ReloadLoggedInAsync(string userIdHashed, string Token, CancellationToken cancellationToken)
         {
             ObjectId? userId = await _tokenService.GetActualUserIdAsync(userIdHashed, cancellationToken);
 
+            if (userId is null) return OperationResult<LoggedInDto>.Failure(
+                new CustomError(
+                    Code: ErrorCode.Unauthorized,
+                    Message: "You are not login. Please login again."
+                )
+            );
+
             Gamer? gamer = await _collection.Find(doc => doc.Id == userId).FirstOrDefaultAsync(cancellationToken);
 
-            if (gamer is null) return null;
-
-            return Mappers.ConvertGamerToLoggedInDto(gamer, Token);
+            return OperationResult<LoggedInDto>.Success(Mappers.ConvertGamerToLoggedInDto(gamer, Token));
         }
 
         public async Task<UpdateResult?> UpdateLastActive(string userIdHashed, CancellationToken cancellationToken)

@@ -1,3 +1,5 @@
+using api.DTOs.Helpers;
+using api.Enums;
 using Microsoft.AspNetCore.Authorization;
 
 namespace api.Controllers;
@@ -10,39 +12,47 @@ public class AccountController(IAccountRepository accountRepository) : BaseApiCo
         if (userInput.Password != userInput.ConfirmPassword)
             return BadRequest("password and confirm Password not match");
 
-        LoggedInDto? loggedInDto = await accountRepository.RegisterAsync(userInput, cancellationToken);
+        OperationResult<LoggedInDto> opResult = await accountRepository.RegisterAsync(userInput, cancellationToken);
 
-        if (loggedInDto?.Errors.Count() > 0)
+        return opResult.IsSuccess
+        ? Ok(opResult)
+        : opResult.Error?.Code switch
         {
-            foreach (var error in loggedInDto.Errors)
-            {
-                return BadRequest(error);
-            }
-        }
-
-        return Ok(loggedInDto);
+            ErrorCode.NetIdentityFailed => BadRequest(opResult.Error.Message),
+            ErrorCode.NetIdentityRoleFailed => BadRequest(opResult.Error.Message),
+            ErrorCode.TokenGenerationFailed => BadRequest(opResult.Error.Message),
+            _ => BadRequest("Something went wrong try again!")
+        };
     }
 
     [HttpPost("Login")]
     public async Task<ActionResult<LoggedInDto>> LogIn(LogInDto userInput, CancellationToken cancellationToken)
     {
-        LoggedInDto? loggedInDto = await accountRepository.LoginAsync(userInput, cancellationToken);
+        OperationResult<LoggedInDto> opResult = await accountRepository.LoginAsync(userInput, cancellationToken);
 
-        if (loggedInDto!.IsWrongCred)
-            return BadRequest("Name or Password is wrong!");
-
-        return Ok(loggedInDto);
+        return opResult.IsSuccess
+        ? Ok(opResult)
+        : opResult.Error?.Code switch
+        {
+            ErrorCode.WrongCreds => BadRequest(opResult.Error.Message),
+            ErrorCode.TokenGenerationFailed => BadRequest(opResult.Error.Message),
+            _ => BadRequest("Something went wrong try again!")
+        };
     }
 
     [Authorize]
     [HttpDelete("delete/{userId}")]
     public async Task<ActionResult<DeleteResult>> DeleteById(string userId, CancellationToken cancellationToken)
     {
-        DeleteResult? deleteResult = await accountRepository.DeleteResultAsync(userId, cancellationToken);
-
-        if (deleteResult is null) return BadRequest("Operation failed.");
-
-        return Ok(deleteResult);
+        OperationResult<DeleteResult> opResult = await accountRepository.DeleteResultAsync(userId, cancellationToken);
+        
+        return opResult.IsSuccess
+        ? Ok(opResult)
+        : opResult.Error?.Code switch
+        {
+            ErrorCode.Unauthorized => BadRequest(opResult.Error.Message),
+            _ => BadRequest("Something went wrong try again!")
+        };
     }
 
     [Authorize]
@@ -65,10 +75,16 @@ public class AccountController(IAccountRepository accountRepository) : BaseApiCo
             return Unauthorized();
 
         // get loggedInDto
-        LoggedInDto? loggedInDto =
+        OperationResult<LoggedInDto> opResult =
             await accountRepository.ReloadLoggedInAsync(userIdHashed, token, cancellationToken);
 
-        return loggedInDto is null ? Unauthorized("User is logged out or unauthorized. Login again") : loggedInDto;
+        return opResult.IsSuccess
+        ? Ok(opResult)
+        : opResult.Error?.Code switch
+        {
+            ErrorCode.Unauthorized => BadRequest(opResult.Error.Message),
+            _ => BadRequest("Something went wrong try again!")
+        };
     }
 
     [HttpGet("get-http")]

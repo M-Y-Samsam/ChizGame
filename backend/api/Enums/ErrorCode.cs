@@ -5,5 +5,6 @@ public enum ErrorCode
     NetIdentityFailed,
     NetIdentityRoleFailed,
     TokenGenerationFailed,
-    WrongCreds
+    WrongCreds,
+    Unauthorized
 }
