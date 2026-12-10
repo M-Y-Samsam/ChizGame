@@ -1,4 +1,4 @@
-using api.DTOs.Helpers;
+    using api.DTOs.Helpers;
 using api.Enums;
 using Microsoft.AspNetCore.Authorization;
 
@@ -15,12 +15,12 @@ public class AccountController(IAccountRepository accountRepository) : BaseApiCo
         OperationResult<LoggedInDto> opResult = await accountRepository.RegisterAsync(userInput, cancellationToken);
 
         return opResult.IsSuccess
-        ? Ok(opResult)
+        ? Ok(opResult.Result)
         : opResult.Error?.Code switch
         {
             ErrorCode.NetIdentityFailed => BadRequest(opResult.Error.Message),
             ErrorCode.NetIdentityRoleFailed => BadRequest(opResult.Error.Message),
-            ErrorCode.TokenGenerationFailed => BadRequest(opResult.Error.Message),
+            ErrorCode.TokenGenerationFailed => Unauthorized(opResult.Error.Message),
             _ => BadRequest("Something went wrong try again!")
         };
     }
@@ -31,11 +31,11 @@ public class AccountController(IAccountRepository accountRepository) : BaseApiCo
         OperationResult<LoggedInDto> opResult = await accountRepository.LoginAsync(userInput, cancellationToken);
 
         return opResult.IsSuccess
-        ? Ok(opResult)
+        ? Ok(opResult.Result)
         : opResult.Error?.Code switch
         {
             ErrorCode.WrongCreds => BadRequest(opResult.Error.Message),
-            ErrorCode.TokenGenerationFailed => BadRequest(opResult.Error.Message),
+            ErrorCode.TokenGenerationFailed => Unauthorized(opResult.Error.Message),
             _ => BadRequest("Something went wrong try again!")
         };
     }
@@ -47,10 +47,10 @@ public class AccountController(IAccountRepository accountRepository) : BaseApiCo
         OperationResult<DeleteResult> opResult = await accountRepository.DeleteResultAsync(userId, cancellationToken);
         
         return opResult.IsSuccess
-        ? Ok(opResult)
+        ? Ok(opResult.Result)
         : opResult.Error?.Code switch
         {
-            ErrorCode.Unauthorized => BadRequest(opResult.Error.Message),
+            ErrorCode.Unauthorized => Unauthorized(opResult.Error.Message),
             _ => BadRequest("Something went wrong try again!")
         };
     }
@@ -79,10 +79,10 @@ public class AccountController(IAccountRepository accountRepository) : BaseApiCo
             await accountRepository.ReloadLoggedInAsync(userIdHashed, token, cancellationToken);
 
         return opResult.IsSuccess
-        ? Ok(opResult)
+        ? Ok(opResult.Result)
         : opResult.Error?.Code switch
         {
-            ErrorCode.Unauthorized => BadRequest(opResult.Error.Message),
+            ErrorCode.Unauthorized => Unauthorized(opResult.Error.Message),
             _ => BadRequest("Something went wrong try again!")
         };
     }
