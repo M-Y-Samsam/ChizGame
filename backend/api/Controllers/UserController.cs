@@ -1,3 +1,5 @@
+using api.DTOs.Helpers;
+using api.Enums;
 using api.Extensions.Validations;
 using Microsoft.AspNetCore.Authorization;
 
@@ -13,11 +15,16 @@ public class UserController(IUserRepository userRepository) : BaseApiController
 
         if (userIdHashed is null) return Unauthorized("you are not login. Please login again");
 
-        UpdateResult? result = await userRepository.UpdateByIdAsync(userIdHashed, userInput, cancellationToken);
+        OperationResult<UpdateResult> opResult = await userRepository.UpdateByIdAsync(userIdHashed, userInput, cancellationToken);
 
-        return result is null || result.ModifiedCount == 0
-        ? BadRequest("Update failed, Try again later")
-        : Ok(new Response(Message: "User has been updated successfully"));
+        return opResult.IsSuccess
+        ? Ok(new Response(Message: "User has been updated successfully"))
+        : opResult.Error?.Code switch
+        {
+            ErrorCode.Unauthorized => Unauthorized(opResult.Error.Message),
+            ErrorCode.WrongCreds => BadRequest(opResult.Error.Message),
+            _ => BadRequest("something went wrong. Please try again.")
+        };
     }
 
     [HttpPost("upload-photo")]
@@ -29,11 +36,16 @@ public class UserController(IUserRepository userRepository) : BaseApiController
 
         if (userIdHashed is null) return BadRequest("you are not logged in. please log in again");
 
-        Photo? photo = await userRepository.UploadPhotoAsync(file, userIdHashed, cancellationToken);
+        OperationResult<Photo> opResult = await userRepository.UploadPhotoAsync(file, userIdHashed, cancellationToken);
 
-        return photo is null
-        ? BadRequest("Add photo failed.")
-        : Ok(new Response(Message: "photo upload successfully."));
+        return opResult.IsSuccess
+        ? Ok(new Response(Message: "photo upload successfully."))
+        : opResult.Error?.Code switch
+        {
+            ErrorCode.Unauthorized => Unauthorized(opResult.Error.Message),
+            ErrorCode.WrongCreds => BadRequest(opResult.Error.Message),
+            _ => BadRequest("something went wrong. Please try again.")
+        };
     }
 
     [HttpDelete("delete-photo")]
@@ -43,10 +55,15 @@ public class UserController(IUserRepository userRepository) : BaseApiController
 
         if (string.IsNullOrEmpty(userIdHashed)) return Unauthorized("you are not logged in. please log in again");
 
-        UpdateResult? updateResult = await userRepository.DeleltePhotoAsync(userIdHashed, cancellationToken);
+        OperationResult<UpdateResult> opResult = await userRepository.DeleltePhotoAsync(userIdHashed, cancellationToken);
 
-        return updateResult is null || !updateResult.IsModifiedCountAvailable
-        ? BadRequest("photo deletion is failed.")
-        : Ok(new Response(Message: "photo deleted successfully."));
+        return opResult.IsSuccess
+        ? Ok(new Response(Message: "photo deleted successfully."))
+        : opResult.Error?.Code switch
+        {
+            ErrorCode.Unauthorized => Unauthorized(opResult.Error.Message),
+            ErrorCode.WrongCreds => BadRequest(opResult.Error.Message),
+            _ => BadRequest("something went wrong. Please try again.")
+        };
     }
 }

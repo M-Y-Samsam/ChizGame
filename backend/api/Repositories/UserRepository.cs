@@ -1,4 +1,6 @@
 using System.Linq.Expressions;
+using api.DTOs.Helpers;
+using api.Enums;
 using Microsoft.AspNetCore.Authorization;
 
 namespace api.Repositories;
@@ -29,29 +31,53 @@ public class UserRepository : IUserRepository
 
         return gamer;
     }
-    public async Task<UpdateResult?> UpdateByIdAsync(string userIdHashed, UserUpdateDto userInput, CancellationToken cancellationToken)
+    public async Task<OperationResult<UpdateResult>> UpdateByIdAsync(string userIdHashed, UserUpdateDto userInput, CancellationToken cancellationToken)
     {
         ObjectId? userId = await _tokenService.GetActualUserIdAsync(userIdHashed, cancellationToken);
 
-        if (userId is null) return null;
+        if (userId is null) return OperationResult<UpdateResult>.Failure(
+            new CustomError(
+                Code: ErrorCode.Unauthorized,
+                Message: "You are not login. Please login again."
+            )
+        );
 
         UpdateDefinition<Gamer> updateDef = Builders<Gamer>.Update
         .Set(user => user.UserName, userInput.Name.Trim())
         .Set(user => user.Country, userInput.Country.Trim())
         .Set(user => user.City, userInput.City.Trim());
 
-        return await _collection.UpdateOneAsync(user => user.Id == userId, updateDef, null, cancellationToken);
+        UpdateResult result = await _collection.UpdateOneAsync(user => user.Id == userId, updateDef, null, cancellationToken);
+
+        return result.ModifiedCount == 1 || result is not null
+        ? OperationResult<UpdateResult>.Success(result)
+        : OperationResult<UpdateResult>.Failure(
+            new CustomError(
+                Code: ErrorCode.WrongCreds,
+                Message: "Update user failed. Please try again."
+            )
+        );
     }
 
-    public async Task<Photo?> UploadPhotoAsync(IFormFile file, string userIdHashed, CancellationToken cancellationToken)
+    public async Task<OperationResult<Photo>> UploadPhotoAsync(IFormFile file, string userIdHashed, CancellationToken cancellationToken)
     {
         ObjectId? userId = await _tokenService.GetActualUserIdAsync(userIdHashed, cancellationToken);
 
-        if (userId is null) return null;
+        if (userId is null) return OperationResult<Photo>.Failure(
+            new CustomError(
+                Code: ErrorCode.Unauthorized,
+                Message: "You are not login. Please login again."
+            )
+        );
 
         Gamer? gamer = await GetByIdAsync(userId, cancellationToken);
 
-        if (gamer is null) return null;
+        if (gamer is null) return OperationResult<Photo>.Failure(
+            new CustomError(
+                Code: ErrorCode.Unauthorized,
+                Message: "You are not login. Please login again."
+            )
+        );
 
         string[]? imageUrls = await _photoService.AddPhotoToDiskAsync(file, gamer.Photo, userIdHashed);
 
@@ -65,31 +91,73 @@ public class UserRepository : IUserRepository
 
             UpdateResult result = await _collection.UpdateOneAsync(doc => doc.Id == userId, updateUser, null, cancellationToken);
 
-            return result.ModifiedCount == 1 ? newPhoto : null;
+            return result.ModifiedCount == 1 || result is not null
+            ? OperationResult<Photo>.Success(newPhoto)
+            : OperationResult<Photo>.Failure(
+                new CustomError(
+                    Code: ErrorCode.WrongCreds,
+                    Message: "Uploading photo failed. please tey again."
+                )
+            );
         }
 
-        return null;
+        return OperationResult<Photo>.Failure(
+            new CustomError(
+                Code: ErrorCode.WrongCreds,
+                Message: "Uploading photo failed. please tey again."
+            )
+        );
     }
 
-    public async Task<UpdateResult?> DeleltePhotoAsync(string userIdHashed, CancellationToken cancellationToken)
+    public async Task<OperationResult<UpdateResult>> DeleltePhotoAsync(string userIdHashed, CancellationToken cancellationToken)
     {
         ObjectId? userId = await _tokenService.GetActualUserIdAsync(userIdHashed, cancellationToken);
 
-        if (userId is null) return null;
+        if (userId is null) return OperationResult<UpdateResult>.Failure(
+            new CustomError(
+                Code: ErrorCode.Unauthorized,
+                Message: "You are not login. Please login again."
+            )
+        );
 
         Gamer? gamer = await GetByIdAsync(userId, cancellationToken);
 
-        if (gamer is null) return null;
+        if (gamer is null) return OperationResult<UpdateResult>.Failure(
+            new CustomError(
+                Code: ErrorCode.Unauthorized,
+                Message: "You are not login. Please login again."
+            )
+        );
 
         Photo? photo = gamer.Photo;
 
-        if (photo is null) return null;
+        if (photo is null) return OperationResult<UpdateResult>.Failure(
+            new CustomError(
+                Code: ErrorCode.WrongCreds,
+                Message: "You are already have not any profile photo."
+            )
+        );
 
         bool isDeleteSuccess = await _photoService.DeletePhotoFromDisk(photo);
-        if (!isDeleteSuccess) return null;
+
+        if (!isDeleteSuccess) return OperationResult<UpdateResult>.Failure(
+            new CustomError(
+                Code: ErrorCode.WrongCreds,
+                Message: "Delete photo failed. Please try again."
+            )
+        );
 
         UpdateDefinition<Gamer> update = Builders<Gamer>.Update.Unset(gamer => gamer.Photo);
 
-        return await _collection.UpdateOneAsync<Gamer>(gamer => gamer.Id == userId, update, null, cancellationToken);
+        UpdateResult result = await _collection.UpdateOneAsync<Gamer>(gamer => gamer.Id == userId, update, null, cancellationToken);
+
+        return result.IsModifiedCountAvailable || result is not null
+        ? OperationResult<UpdateResult>.Success(result)
+        : OperationResult<UpdateResult>.Failure(
+            new CustomError(
+                Code: ErrorCode.WrongCreds,
+                Message: "Delete photo failed. Please try again."
+            )
+        );
     }
 }
