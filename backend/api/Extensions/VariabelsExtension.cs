@@ -6,4 +6,5 @@ public class AppVariabelsExtension
 
     public const string CollectionUsers = "users";
     public const string CollectionExceptionLogs = "exception-logs";
+    public const string CollectionFallows = "fallows";
 }
