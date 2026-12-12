@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using api.DTOs.Helpers;
 using api.Enums;
 using Microsoft.AspNetCore.Authorization;
+using MongoDB.Driver.Linq;
 
 namespace api.Repositories;
 
@@ -31,6 +32,17 @@ public class UserRepository : IUserRepository
 
         return gamer;
     }
+
+    public async Task<ObjectId?> GetObjectIdByUserNameAsync(string userName, CancellationToken cancellationToken)
+    {
+        ObjectId? userId = await _collection.AsQueryable<Gamer>()
+            .Where(gamer => gamer.NormalizedUserName == userName.ToUpper())
+            .Select(item => item.Id)
+            .SingleOrDefaultAsync(cancellationToken);
+
+            return ValidationExtension.ValidateObjectId(userId);
+    }
+
     public async Task<OperationResult<UpdateResult>> UpdateByIdAsync(string userIdHashed, UserUpdateDto userInput, CancellationToken cancellationToken)
     {
         ObjectId? userId = await _tokenService.GetActualUserIdAsync(userIdHashed, cancellationToken);
