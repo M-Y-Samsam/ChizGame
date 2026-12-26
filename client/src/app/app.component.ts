@@ -6,7 +6,7 @@ import { AccountService } from './services/account.service';
 import { Login } from './models/login.model';
 import { FooterComponent } from "./components/footer/footer.component";
 import { HomeComponent } from './components/home/home.component';
-import { NavbarComponent } from "./components/navbar/navbar.component";
+import { NavbarComponent } from "./components/layout/navbar/navbar.component";
 import { every, filter } from 'rxjs';
 
 @Component({

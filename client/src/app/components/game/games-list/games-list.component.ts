@@ -16,7 +16,6 @@ import { platformLabel } from '../../../extensions/platform-label';
 import { FilterChip, FilterChipGroupComponent } from '../../shared/filter-chip-group/filter-chip-group.component';
 import { GameFilterValues } from '../../../models/helpers/game-filter-values';
 
-
 type ViewMode = 'grid' | 'list';
 
 const GRID_PAGE_SIZES: number[] = [9, 18, 36, 51];

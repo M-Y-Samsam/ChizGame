@@ -5,7 +5,7 @@ import { RegisterComponent } from './components/account/register/register.compon
 import { LoginComponent } from './components/account/login/login.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { NotFoundComponent } from './components/errors/not-found/not-found.component';
-import { NavbarComponent } from './components/navbar/navbar.component';
+import { NavbarComponent } from './components/layout/navbar/navbar.component';
 import { GamesListComponent } from './components/game/games-list/games-list.component';
 import { GamersListComponent } from './components/gamer/gamers-list/gamers-list.component';
 import { authGuard } from './guards/auth.guard';

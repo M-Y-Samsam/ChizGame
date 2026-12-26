@@ -1,0 +1,48 @@
+<header class="navbar">
+  <div class="navbar__start">
+    <button type="button" class="capsule round" appLiquidGlass
+            aria-label="Menu" (click)="menuClick.emit()">
+      <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14" /></svg>
+    </button>
+
+    <a class="capsule brand" routerLink="/" appLiquidGlass [class.brand--home]="!activeColor()">
+        <span class="brand__icon" style="--logo: url('/images/logos/chizgame-logo.webp')"
+        [style.background-color]="activeColor() ?? '#000'"></span>
+
+        <span class="brand__name">Chiz<span
+        [style.color]="activeColor() ?? '#fff'">Game</span></span>
+    </a>
+  </div>
+
+  @if (isLoggedIn()) {
+    <nav class="capsule tabs" appLiquidGlass [blur]="5" [refraction]="110" [bezel]="26" [dispersion]="16">
+      <div class="tabs__scroll">
+        @for (tab of tabs; track tab.route) {
+          <a class="tabs__item" [routerLink]="tab.route" routerLinkActive="is-active"
+             ariaCurrentWhenActive="page" [style.--color]="tab.color">
+            {{ tab.label }}
+          </a>
+        }
+      </div>
+    </nav>
+  }
+
+  <div class="navbar__end">
+    @if (!isLoggedIn()) {
+      <nav class="capsule tabs" appLiquidGlass>
+        <div class="tabs__scroll">
+          <a class="tabs__item" routerLink="/register" routerLinkActive="is-active">Register</a>
+          <a class="tabs__item" routerLink="/login" routerLinkActive="is-active">Login</a>
+        </div>
+      </nav>
+    }
+
+    <a class="capsule round" appLiquidGlass aria-label="Profile"
+       [routerLink]="isLoggedIn() ? '/profile' : '/login'">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c1-5 5-7 8-7s7 2 8 7" />
+      </svg>
+    </a>
+  </div>
+</header>

@@ -2,9 +2,14 @@
 
 html,
 body {
-    height: 100%;
+  height: 100%;
     
-    scrollbar-width: none;
+  margin: 0;
+  padding-top: 50px;     // محتوا زیر نوبار نرود
+  // background: #0d0f16;   // متن سفید روی زمینه‌ی تیره
+
+
+  scrollbar-width: none;
 }
 
 html::-webkit-scrollbar {
@@ -44,3 +49,12 @@ input:-webkit-autofill:active {
   --mat-outlined-button-pressed-state-layer-opacity: 0;
 }
 
+@media (max-width: 1280px) {
+  body { padding-top: 164px; }
+}
+
+.body {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+}
