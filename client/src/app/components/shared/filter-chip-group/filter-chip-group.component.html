@@ -25,7 +25,7 @@
     </button>
 
     <div class="popup" [class.open]="popupOpen()">
-      @for (chip of chips(); track chip.value) {
+      @for (chip of hiddenChips(); track chip.value) {
         <span class="chip">
           <span class="chip-label">{{ chip.label }}</span>
           <button

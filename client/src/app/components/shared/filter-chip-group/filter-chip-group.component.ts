@@ -30,6 +30,7 @@ export class FilterChipGroupComponent {
 
   visibleChips = computed(() => this.chips().slice(0, VISIBLE_CHIPS));
   hiddenCount = computed(() => Math.max(this.chips().length - VISIBLE_CHIPS, 0));
+  hiddenChips = computed(() => this.chips().slice(VISIBLE_CHIPS))
 
   private _openedByHover = false;
   private _hoverTimer: ReturnType<typeof setTimeout> | undefined;

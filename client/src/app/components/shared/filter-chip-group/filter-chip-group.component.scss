@@ -110,7 +110,9 @@ $platform-color: #29a539;
   position: absolute;
   z-index: 20;
   top: calc(100% + 8px);
-  left: 0;
+  // top: 100%;
+  // left: 15%;
+  right: 0;
 
   width: max-content;
   max-width: min(460px, 80vw);
@@ -121,14 +123,14 @@ $platform-color: #29a539;
 
   border: 1px solid var(--chip-color);
   border-radius: 14px;
-  background: rgba(24, 24, 39, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(24, 24, 39, 0.5);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   box-shadow:
     0 12px 32px rgba(0, 0, 0, 0.5),
     0 0 18px color-mix(in srgb, var(--chip-color) 25%, transparent);
 
-  transform-origin: top left;
+  transform-origin: top right;
   transform: scale(0.9) translateY(-4px);
   opacity: 0;
   visibility: hidden;
