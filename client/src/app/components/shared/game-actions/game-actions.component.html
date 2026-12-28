@@ -8,7 +8,8 @@
   <div
     class="hit-area"
     [style.width.px]="hitArea().width"
-    [style.height.px]="hitArea().height"></div>
+    [style.height.px]="hitArea().height">
+  </div>
 
   @for (button of arcButtons(); track button.action) {
     <button
@@ -25,7 +26,7 @@
       (click)="actionClick.emit(button.action)">
       <mat-icon>{{ button.icon }}</mat-icon>
     </button>
-}
+  }
 
   <button
     type="button"
